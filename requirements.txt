@@ -1,0 +1,7 @@
+# Runtime dependencies for the CPU OCR pre-processor.
+# Versions are loose minimums; pin exact versions in your build for reproducibility.
+ocrmypdf>=16,<17          # wraps Tesseract; adds a text layer to scanned PDFs
+PyMuPDF>=1.24             # fast text-layer detection (import name: fitz)
+fastapi>=0.110            # optional HTTP endpoint
+uvicorn[standard]>=0.29   # ASGI server for the HTTP endpoint
+python-multipart>=0.0.9   # multipart/form-data uploads for FastAPI

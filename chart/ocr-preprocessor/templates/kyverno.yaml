@@ -1,0 +1,32 @@
+# HPE AI Essentials (EzUA) import requirement — Kyverno ClusterPolicy.
+# Labels this framework's workloads as a vendor service so the platform can
+# recognize and manage the imported app. Runs as a pre-install hook; requires
+# Kyverno on the cluster (present on HPE PCAI / AI Essentials).
+# Canonical pattern from ai-solution-eng/frameworks.
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: {{ printf "add-vendor-app-labels-%s-%s" .Release.Name .Chart.Name }}
+  annotations:
+    "helm.sh/hook": pre-install
+    "helm.sh/hook-weight": "-5"
+    "helm.sh/hook-delete-policy": before-hook-creation
+spec:
+  background: false
+  rules:
+  - name: add-vendor-app-labels
+    match:
+      any:
+      - resources:
+          namespaces:
+          - {{ .Release.Namespace }}
+          kinds:
+          - Pod
+          - Deployment
+          - Service
+    mutate:
+      patchStrategicMerge:
+        metadata:
+            labels:
+              "hpe-ezua/type": vendor-service
+              "hpe-ezua/app": {{ .Chart.Name }}

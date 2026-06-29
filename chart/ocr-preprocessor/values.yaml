@@ -1,0 +1,55 @@
+# OCR pre-processor — HPE AI Essentials importable Helm chart.
+# Deploys the CPU OCR pre-processor image as its own custom framework, decoupled
+# from the NVIDIA RAG blueprint chart. Connectors call it in-cluster; it sits in
+# front of the blueprint ingestor (connector -> OCR -> ingestor -> TEI -> ES).
+
+nameOverride: ""
+# Stable in-cluster name so connectors can hardcode http://ocr-preprocessor:<port>/process
+fullnameOverride: "ocr-preprocessor"
+
+replicaCount: 1
+
+image:
+  # Built & pushed to GHCR (public) by .github/workflows/build-push.yml in the
+  # Timon-Stacy/ocr-preprocessor repo. Public package => no imagePullSecret needed.
+  repository: "ghcr.io/timon-stacy/ocr-preprocessor"
+  tag: "0.1.0"
+  pullPolicy: IfNotPresent
+
+# Optional: pull secret(s) for a private registry.
+imagePullSecrets: []
+# - name: "<SET: image pull secret name>"
+
+service:
+  type: ClusterIP
+  port: 8000
+  targetPort: 8000
+
+# OCR runtime config -> container env OCR_* (see ocr_preprocessor/core.py).
+ocr:
+  language: "eng"   # Tesseract language(s); image ships eng. e.g. "eng+deu" needs the deu pack baked in.
+  jobs: ""          # empty = use all CPUs; set e.g. "8" to cap OCR worker processes
+  minChars: "16"    # min extracted chars to treat a PDF as already-text (skip OCR)
+
+# CPU-only workload (no GPU). Tune to the node; OCR is CPU-bound and parallel.
+resources:
+  requests:
+    cpu: "1"
+    memory: "1Gi"
+  limits:
+    cpu: "8"
+    memory: "4Gi"
+
+nodeSelector: {}
+tolerations: []
+
+# -- HPE AI Essentials (EzUA) gateway exposure.
+# This is an internal backend (connectors reach it in-cluster), so gateway exposure
+# is OFF by default. Enable only if you want to reach /process or /health through
+# the platform gateway. When enabled it routes to this chart's own Service.
+ezua:
+  domainName: "${DOMAIN_NAME}"              # keep literal; AI Essentials substitutes the cluster domain
+  virtualService:
+    enabled: false
+    endpoint: "ocr.${DOMAIN_NAME}"            # keep ${DOMAIN_NAME} literal; platform substitutes it
+    istioGateway: "istio-system/ezaf-gateway" # VERIFY this gateway name on your PCAI version

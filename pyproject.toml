@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ocr-preprocessor"
+version = "0.1.0"
+description = "CPU OCR pre-processor: adds a text layer to scanned PDFs before RAG ingestion."
+requires-python = ">=3.9"
+dependencies = [
+    "ocrmypdf>=16,<17",
+    "PyMuPDF>=1.24",
+]
+
+[project.optional-dependencies]
+# Only needed to run the HTTP endpoint (ocr_preprocessor.server).
+server = [
+    "fastapi>=0.110",
+    "uvicorn[standard]>=0.29",
+    "python-multipart>=0.0.9",
+]
+
+[project.scripts]
+ocr-preprocessor = "ocr_preprocessor.cli:main"
+
+[tool.setuptools]
+packages = ["ocr_preprocessor"]

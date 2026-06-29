@@ -1,0 +1,30 @@
+# HPE AI Essentials (EzUA) gateway exposure — optional, OFF by default.
+# This service is normally an internal backend (connectors call it in-cluster),
+# so leave ezua.virtualService.enabled=false unless you specifically want to reach
+# /process or /health through the platform gateway. Routes to this chart's own Service.
+#
+# NOTE on ${DOMAIN_NAME}: keep it literal. The AI Essentials framework-import tooling
+# substitutes the cluster domain at deploy time — it is NOT a Helm value.
+{{- if .Values.ezua.virtualService.enabled }}
+apiVersion: networking.istio.io/v1beta1
+kind: VirtualService
+metadata:
+  name: {{ include "ocr-preprocessor.fullname" . }}-vs
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "ocr-preprocessor.labels" . | nindent 4 }}
+spec:
+  gateways:
+    - {{ .Values.ezua.virtualService.istioGateway }}
+  hosts:
+    - {{ .Values.ezua.virtualService.endpoint | quote }}
+  http:
+    - match:
+        - uri:
+            prefix: /
+      route:
+        - destination:
+            host: {{ include "ocr-preprocessor.fullname" . }}.{{ .Release.Namespace }}.svc.cluster.local
+            port:
+              number: {{ .Values.service.port }}
+{{- end }}

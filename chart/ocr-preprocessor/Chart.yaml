@@ -1,0 +1,6 @@
+apiVersion: v2
+name: ocr-preprocessor
+description: CPU OCR pre-processor that adds a text layer to scanned PDFs before RAG ingestion. Importable as an HPE AI Essentials custom framework; decoupled from the NVIDIA RAG blueprint chart.
+type: application
+version: 0.1.0
+appVersion: "0.1.0"

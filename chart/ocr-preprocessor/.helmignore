@@ -1,0 +1,8 @@
+.DS_Store
+.git/
+.gitignore
+*.tgz
+*.tmp
+*.bak
+.vscode/
+.idea/

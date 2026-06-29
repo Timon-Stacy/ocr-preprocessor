@@ -1,0 +1,14 @@
+{{ .Chart.Name }} {{ .Chart.Version }} deployed as "{{ .Release.Name }}".
+
+In-cluster endpoint (call this from your connector layer):
+  POST http://{{ include "ocr-preprocessor.fullname" . }}:{{ .Values.service.port }}/process   (multipart form field "file")
+  GET  http://{{ include "ocr-preprocessor.fullname" . }}:{{ .Values.service.port }}/health
+
+{{ if .Values.ezua.virtualService.enabled -}}
+Gateway-exposed at: https://{{ .Values.ezua.virtualService.endpoint }}/
+{{- else -}}
+Gateway exposure is disabled (internal backend). Set ezua.virtualService.enabled=true to expose via the platform gateway.
+{{- end }}
+
+Image: {{ .Values.image.repository }}:{{ .Values.image.tag }}
+Reminder: build and push that image before deploying, or pods will fail with ImagePullBackOff.
