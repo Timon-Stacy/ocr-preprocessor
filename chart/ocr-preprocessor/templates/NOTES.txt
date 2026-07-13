@@ -2,6 +2,7 @@
 
 In-cluster endpoint (call this from your connector layer):
   POST http://{{ include "ocr-preprocessor.fullname" . }}:{{ .Values.service.port }}/process   (multipart form field "file")
+  POST http://{{ include "ocr-preprocessor.fullname" . }}:{{ .Values.service.port }}/extract-text   (multipart image field "file")
   GET  http://{{ include "ocr-preprocessor.fullname" . }}:{{ .Values.service.port }}/health
 
 {{ if .Values.ezua.virtualService.enabled -}}

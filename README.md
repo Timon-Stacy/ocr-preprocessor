@@ -1,7 +1,8 @@
 # OCR Pre-processor (CPU)
 
 A small, self-contained CPU service that gives **scanned / image-only PDFs a
-searchable text layer before they reach the RAG blueprint ingestor**. The
+searchable text layer before they reach the RAG blueprint ingestor** and can
+return plain Tesseract text for embedded document images. The
 blueprint ingest is now configured **text-only (0 GPU)** — it reads the PDF text
 layer with PDFium and does not run the GPU detector/OCR NIMs. Scanned documents
 have no text layer, so without this step they would ingest as empty. This
@@ -80,6 +81,11 @@ uvicorn ocr_preprocessor.server:app --host 0.0.0.0 --port 8000
 curl -fsS -X POST http://localhost:8000/process \
      -F file=@in.pdf -F language=eng -o out.pdf
 # response headers include X-OCR-Action and X-OCR-Applied
+
+curl -fsS -X POST http://localhost:8000/extract-text \
+     -F file=@page.png -F language=eng
+# returns {"text":"..."}; used for image-only DOCX files
+
 # GET /health -> {"status": "ok"}
 ```
 
@@ -92,6 +98,7 @@ Per-call arguments override these environment defaults:
 | `OCR_LANGUAGE`  | `eng`   | Tesseract language(s), e.g. `eng` or `eng+deu`       |
 | `OCR_JOBS`      | (unset) | OCR worker processes; unset = all CPUs               |
 | `OCR_MIN_CHARS` | `16`    | Min extracted chars to treat a PDF as already-text   |
+| `OCR_IMAGE_TIMEOUT_SECONDS` | `300` | Timeout for one image Tesseract process       |
 
 `--deskew` and `--clean` are optional pre-OCR image steps (`--clean` needs
 `unpaper`, included in the image). The node is many-core, so set `--jobs` /

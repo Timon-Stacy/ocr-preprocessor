@@ -13,7 +13,7 @@ image:
   # Built & pushed to GHCR (public) by .github/workflows/build-push.yml in the
   # Timon-Stacy/ocr-preprocessor repo. Public package => no imagePullSecret needed.
   repository: "ghcr.io/timon-stacy/ocr-preprocessor"
-  tag: "0.1.0"
+  tag: "0.2.0"
   pullPolicy: IfNotPresent
 
 # Optional: pull secret(s) for a private registry.
@@ -30,6 +30,7 @@ ocr:
   language: "eng"   # Tesseract language(s); image ships eng. e.g. "eng+deu" needs the deu pack baked in.
   jobs: ""          # empty = use all CPUs; set e.g. "8" to cap OCR worker processes
   minChars: "16"    # min extracted chars to treat a PDF as already-text (skip OCR)
+  imageTimeoutSeconds: "300" # timeout for one embedded-image Tesseract request
 
 # CPU-only workload (no GPU). Tune to the node; OCR is CPU-bound and parallel.
 resources:

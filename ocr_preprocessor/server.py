@@ -9,6 +9,7 @@ Endpoints:
     GET  /health   -> {"status": "ok"}
     POST /process  -> multipart upload "file"; returns the processed PDF.
                       Response headers: X-OCR-Action, X-OCR-Applied.
+    POST /extract-text -> multipart image upload; returns OCR text as JSON.
 """
 from __future__ import annotations
 
@@ -19,10 +20,11 @@ import tempfile
 from fastapi import FastAPI, File, Form, UploadFile
 from fastapi.responses import FileResponse, JSONResponse
 from starlette.background import BackgroundTask
+from starlette.concurrency import run_in_threadpool
 
-from .core import DEFAULT_LANGUAGE, process
+from .core import DEFAULT_LANGUAGE, extract_image_text, process
 
-app = FastAPI(title="OCR Pre-processor", version="0.1.0")
+app = FastAPI(title="OCR Pre-processor", version="0.2.0")
 
 
 @app.get("/health")
@@ -46,7 +48,8 @@ async def process_endpoint(
     with open(in_path, "wb") as fh:
         shutil.copyfileobj(file.file, fh)
 
-    result = process(
+    result = await run_in_threadpool(
+        process,
         in_path,
         out_path,
         language=language,
@@ -73,3 +76,26 @@ async def process_endpoint(
         },
         background=BackgroundTask(shutil.rmtree, workdir, ignore_errors=True),
     )
+
+
+@app.post("/extract-text")
+async def extract_text_endpoint(
+    file: UploadFile = File(...),
+    language: str = Form(DEFAULT_LANGUAGE),
+):
+    workdir = tempfile.mkdtemp(prefix="ocrpp_image_")
+    name = os.path.basename(file.filename or "input.png")
+    in_path = os.path.join(workdir, name)
+
+    try:
+        with open(in_path, "wb") as fh:
+            shutil.copyfileobj(file.file, fh)
+        text = await run_in_threadpool(extract_image_text, in_path, language=language)
+        return {"text": text}
+    except Exception as exc:
+        return JSONResponse(
+            status_code=422,
+            content={"error": "image OCR failed", "detail": type(exc).__name__},
+        )
+    finally:
+        shutil.rmtree(workdir, ignore_errors=True)

@@ -36,6 +36,8 @@ spec:
               value: {{ .Values.ocr.jobs | quote }}
             - name: OCR_MIN_CHARS
               value: {{ .Values.ocr.minChars | quote }}
+            - name: OCR_IMAGE_TIMEOUT_SECONDS
+              value: {{ .Values.ocr.imageTimeoutSeconds | quote }}
           livenessProbe:
             httpGet:
               path: /health

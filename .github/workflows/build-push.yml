@@ -10,6 +10,7 @@ on:
       - "requirements.txt"
       - "pyproject.toml"
       - "ocr_preprocessor/**"
+      - "tests/**"
       - ".github/workflows/build-push.yml"
   workflow_dispatch:
 
@@ -41,7 +42,7 @@ jobs:
           # metadata-action lowercases the image reference for GHCR.
           images: ghcr.io/${{ github.repository_owner }}/ocr-preprocessor
           tags: |
-            type=raw,value=0.1.0
+            type=raw,value=0.2.0
             type=raw,value=latest
 
       - name: Build and push

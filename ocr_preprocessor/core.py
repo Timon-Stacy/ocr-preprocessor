@@ -23,6 +23,7 @@ log = logging.getLogger("ocr_preprocessor")
 # -- Configuration defaults (overridable per-call or via environment) ----------
 DEFAULT_LANGUAGE = os.environ.get("OCR_LANGUAGE", "eng")
 DEFAULT_MIN_CHARS = int(os.environ.get("OCR_MIN_CHARS", "16"))
+DEFAULT_IMAGE_TIMEOUT_SECONDS = int(os.environ.get("OCR_IMAGE_TIMEOUT_SECONDS", "300"))
 
 
 def _default_jobs() -> Optional[int]:
@@ -38,6 +39,25 @@ def _default_jobs() -> Optional[int]:
 
 
 DEFAULT_JOBS = _default_jobs()
+
+
+def extract_image_text(
+    input_path,
+    *,
+    language: str = DEFAULT_LANGUAGE,
+    timeout_seconds: int = DEFAULT_IMAGE_TIMEOUT_SECONDS,
+) -> str:
+    """Run CPU Tesseract OCR for one image and return plain text."""
+    result = subprocess.run(
+        ["tesseract", os.fspath(input_path), "stdout", "-l", language],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        check=True,
+        timeout=timeout_seconds,
+    )
+    return result.stdout.strip()
 
 
 @dataclass

@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ocr-preprocessor"
-version = "0.1.0"
-description = "CPU OCR pre-processor: adds a text layer to scanned PDFs before RAG ingestion."
+version = "0.2.0"
+description = "CPU OCR pre-processor for scanned PDFs and embedded document images."
 requires-python = ">=3.9"
 dependencies = [
     "ocrmypdf>=16,<17",

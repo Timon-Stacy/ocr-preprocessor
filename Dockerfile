@@ -25,6 +25,10 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 COPY ocr_preprocessor ./ocr_preprocessor
 COPY README.md pyproject.toml ./
+COPY tests ./tests
+RUN python -m compileall -q ocr_preprocessor \
+    && python -m unittest discover -s tests -v \
+    && rm -rf tests
 
 # Run as a non-root CPU workload.
 RUN useradd --create-home --uid 10001 appuser
